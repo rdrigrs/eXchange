@@ -40,7 +40,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-// Modelo de dados para a cotação
+
 data class Cotacao(val moeda: String, val valor: String, val data: String)
 
 @Composable
@@ -48,7 +48,6 @@ fun CurrencyConverterApp() {
     var cotacoes by remember { mutableStateOf<List<Cotacao>>(emptyList()) }
     val coroutineScope = rememberCoroutineScope()
 
-    // Carrega os dados quando a tela inicia
     LaunchedEffect(Unit) {
         cotacoes = withContext(Dispatchers.IO) { buscarCotacoes() }
     }
@@ -61,9 +60,8 @@ fun CurrencyConverterApp() {
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Imagem de dinheiro
             Image(
-                painter = painterResource(id = R.drawable.ic_money), // Substitua por sua imagem
+                painter = painterResource(id = R.drawable.ic_money), 
                 contentDescription = stringResource(id = R.string.money_image_description),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
@@ -72,7 +70,7 @@ fun CurrencyConverterApp() {
             )
 
             Spacer(modifier = Modifier.height(16.dp))
-                // Campo para inserção do valor
+
                 var inputValue by remember { mutableStateOf("") }
                 BasicTextField(
                     value = inputValue,
@@ -100,8 +98,6 @@ fun CurrencyConverterApp() {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Campo de seleção de conversão
-
             val conversionOptions = listOf(
                 stringResource(id = R.string.euro_to_real),
                 stringResource(id = R.string.real_to_euro),
@@ -109,7 +105,21 @@ fun CurrencyConverterApp() {
                 stringResource(id = R.string.dollar_to_euro)
             )
             val locale = Resources.getSystem().configuration.locales[0].language
-            val menuColor = if (locale == "pt") Color.LightGray else Color.Magenta
+            val menuColor = when (locale) {
+                "pt" -> Color.Green
+                "en" -> Color.Blue
+                "es" -> Color.Red
+                else -> Color.LightGray
+            }
+
+            val orientation = Resources.getSystem().configuration.orientation.let {
+                if (it == android.content.res.Configuration.ORIENTATION_PORTRAIT) "portrait" else "landscape"
+            }
+            val textFieldColor = when (orientation) {
+                "portrait" -> Color.Yellow
+                else -> Color.LightGray
+            }
+
             var selectedConversion by remember { mutableStateOf(conversionOptions.first()) }
             DropdownMenuField(
                 options = conversionOptions,
@@ -120,7 +130,6 @@ fun CurrencyConverterApp() {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Campo para exibição do resultado da conversão
             Text(
                 text = stringResource(id = R.string.result_text, (inputValue.toDoubleOrNull() ?: 0.0) * 5.0),
                 fontSize = 18.sp,
@@ -129,11 +138,11 @@ fun CurrencyConverterApp() {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Lista de últimas cotações
             Text(
                 text = stringResource(id = R.string.latest_quotes_title),
                 fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = textFieldColor
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -142,8 +151,13 @@ fun CurrencyConverterApp() {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 items(cotacoes) { cotacao ->
+                    val currencyName = when (cotacao.moeda) {
+                        "Euro" -> stringResource(R.string.euro_label)
+                        "Dólar" -> stringResource(R.string.dollar_label)
+                        else -> cotacao.moeda
+                    }
                     Text(
-                        text = "${cotacao.moeda}: ${cotacao.valor} (${cotacao.data})",
+                        text = "$currencyName: ${cotacao.valor} (${cotacao.data})",
                         modifier = Modifier.padding(vertical = 4.dp)
                     )
                 }
@@ -153,7 +167,6 @@ fun CurrencyConverterApp() {
 }
 
 
-// Função suspensa que simula a busca de cotações
 suspend fun buscarCotacoes(): List<Cotacao> {
 
     return listOf(
@@ -166,7 +179,6 @@ suspend fun buscarCotacoes(): List<Cotacao> {
     )
 }
 
-//Recuperando a cotação do dia 07/02/2025
 suspend fun buscarCotacaoDolar(data: String): Cotacao {
     val response:String? =mLoad("https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarDia(dataCotacao=@dataCotacao)?@dataCotacao=%2702-07-2025%27&\$top=100&\$format=json&\$select=cotacaoCompra,dataHoraCotacao")?.readText()
     Log.v("Retorno:","retorno:"+response)
@@ -195,7 +207,7 @@ suspend fun mLoad(string: String): BufferedReader? {
     }
     return null
 }
-// Function to convert string to URL
+
 private fun mStringToURL(string: String): URL? {
     try {
         return URL(string)
