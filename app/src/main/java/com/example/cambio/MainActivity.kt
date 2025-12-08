@@ -84,12 +84,12 @@ fun CurrencyConverterApp() {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(8.dp)
-                                .background(Color.LightGray),
+                                .background(Color.DarkGray),
                             contentAlignment = Alignment.CenterStart
                         ) {
                             if (inputValue.isEmpty()) Text(
                                 stringResource(id = R.string.enter_value_hint),
-                                color = Color.Gray
+                                color = Color.White
                             )
                             innerTextField()
                         }
@@ -116,8 +116,8 @@ fun CurrencyConverterApp() {
                 if (it == android.content.res.Configuration.ORIENTATION_PORTRAIT) "portrait" else "landscape"
             }
             val textFieldColor = when (orientation) {
-                "portrait" -> Color.Yellow
-                else -> Color.LightGray
+                "portrait" -> Color.Blue
+                else -> Color.DarkGray
             }
 
             var selectedConversion by remember { mutableStateOf(conversionOptions.first()) }
